@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tic Tac Toe</title>
+<style>
+  body {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(135deg, #2b2c6f, #4a90e2);
+    font-family: Arial, sans-serif;
+    color: #fff;
+  }
+  .container {
+    text-align: center;
+  }
+  h1 {
+    margin-bottom: 20px;
+    font-size: 32px;
+    font-weight: 700;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    gap: 8px;
+    margin: 20px auto;
+  }
+  .cell {
+    width: 120px;
+    height: 120px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    font-size: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+  .cell:hover {
+    background: rgba(255,255,255,0.2);
+  }
+  .controls button {
+    padding: 10px 18px;
+    font-size: 16px;
+    border: none;
+    margin: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .reset { background: #ff4d4d; color: #fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Tic Tac Toe</h1>
+  <div class="board" id="board"></div>
+  <div class="controls">
+    <button class="reset" onclick="resetGame()">Reset Game</button>
+  </div>
+  <h2 id="status"></h2>
+</div>
+
+<script>
+  let board = ["", "", "", "", "", "", "", "", ""];
+  let currentPlayer = "X";
+  let gameActive = true;
+
+  const winningConditions = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+
+  const boardDiv = document.getElementById("board");
+  const statusDiv = document.getElementById("status");
+
+  function renderBoard() {
+    boardDiv.innerHTML = "";
+    board.forEach((cell, index) => {
+      const div = document.createElement("div");
+      div.classList.add("cell");
+      div.textContent = cell;
+      div.onclick = () => handleClick(index);
+      boardDiv.appendChild(div);
+    });
+  }
+
+  function handleClick(i) {
+    if (board[i] !== "" || !gameActive) return;
+
+    board[i] = currentPlayer;
+    renderBoard();
+    checkWinner();
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+  }
+
+  function checkWinner() {
+    for (let condition of winningConditions) {
+      const [a, b, c] = condition;
+
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+        statusDiv.textContent = `${board[a]} wins!`;
+        gameActive = false;
+        return;
+      }
+    }
+
+    if (!board.includes("")) {
+      statusDiv.textContent = "It's a Draw!";
+      gameActive = false;
+    }
+  }
+
+  function resetGame() {
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    gameActive = true;
+    statusDiv.textContent = "";
+    renderBoard();
+  }
+
+  renderBoard();
+</script>
+</body>
+</html>
